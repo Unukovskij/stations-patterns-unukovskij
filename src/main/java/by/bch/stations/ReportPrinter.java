@@ -1,33 +1,25 @@
 package by.bch.stations;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
-/** Формирует отчёт о станциях в разных форматах. */
+/** Формирует отчёт о станциях в разных форматах (шаблон Strategy). */
 public class ReportPrinter {
+    private final Map<String, ReportFormat> formats = new HashMap<>();
 
-    // ВАРИАНТ 1. Здесь много if. Нужно заменить на шаблон Strategy.
+    public ReportPrinter() {
+        formats.put("text", new TextFormat());
+        formats.put("csv", new CsvFormat());
+        formats.put("html", new HtmlFormat());
+        formats.put("markdown", new MarkdownFormat());
+    }
+
     public String print(List<Station> stations, String format) {
-        StringBuilder result = new StringBuilder();
-        if (format.equals("text")) {
-            for (Station station : stations) {
-                result.append(station.getName()).append(" - ").append(station.getTracks()).append(" путей\n");
-            }
-        } else if (format.equals("csv")) {
-            result.append("name;type;tracks\n");
-            for (Station station : stations) {
-                result.append(station.getName()).append(";").append(station.getType()).append(";")
-                        .append(station.getTracks()).append("\n");
-            }
-        } else if (format.equals("html")) {
-            result.append("<ul>\n");
-            for (Station station : stations) {
-                result.append("<li>").append(station.getName()).append(" (")
-                        .append(station.getTracks()).append(")</li>\n");
-            }
-            result.append("</ul>\n");
-        } else {
+        ReportFormat formatter = formats.get(format);
+        if (formatter == null) {
             throw new IllegalArgumentException("Неизвестный формат: " + format);
         }
-        return result.toString();
+        return formatter.format(stations);
     }
 }
